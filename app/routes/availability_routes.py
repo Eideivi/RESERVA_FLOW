@@ -5,6 +5,7 @@ from flask_jwt_extended import jwt_required
 
 from app import db
 from app.models import Availability, Employee
+from app.utils.decorators import role_required
 
 availability_bp = Blueprint("availability", __name__)
 
@@ -17,7 +18,7 @@ def parse_time(value):
 
 
 @availability_bp.route("", methods=["POST"])
-@jwt_required()
+@role_required("admin")
 def create_availability():
     data = request.get_json()
 
@@ -121,7 +122,7 @@ def get_availability(availability_id):
 
 
 @availability_bp.route("/<int:availability_id>", methods=["PUT"])
-@jwt_required()
+@role_required("admin")
 def update_availability(availability_id):
     availability = Availability.query.get(availability_id)
 
@@ -187,7 +188,7 @@ def update_availability(availability_id):
 
 
 @availability_bp.route("/<int:availability_id>", methods=["DELETE"])
-@jwt_required()
+@role_required("admin")
 def delete_availability(availability_id):
     availability = Availability.query.get(availability_id)
 

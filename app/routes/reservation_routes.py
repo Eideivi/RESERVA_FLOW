@@ -5,6 +5,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db
 from app.models import Reservation, Employee, Service, Availability
+from app.utils.decorators import role_required
 
 reservation_bp = Blueprint("reservations", __name__)
 
@@ -169,7 +170,7 @@ def get_reservation(reservation_id):
 
 
 @reservation_bp.route("/<int:reservation_id>/confirm", methods=["PATCH"])
-@jwt_required()
+@role_required("admin")
 def confirm_reservation(reservation_id):
     reservation = Reservation.query.get(reservation_id)
 
@@ -195,12 +196,21 @@ def confirm_reservation(reservation_id):
 @reservation_bp.route("/<int:reservation_id>/cancel", methods=["PATCH"])
 @jwt_required()
 def cancel_reservation(reservation_id):
+    current_user_id = int(get_jwt_identity())
+    claims = get_jwt()
+    user_role = claims.get("role")
+
     reservation = Reservation.query.get(reservation_id)
 
     if not reservation:
         return jsonify({
             "error": "Reserva no encontrada."
         }), 404
+
+    if user_role != "admin" and reservation.client_id != current_user_id:
+        return jsonify({
+            "error": "No tienes permisos para cancelar esta reserva."
+        }), 403
 
     if reservation.status == "cancelled":
         return jsonify({
