@@ -50,6 +50,17 @@ class Service(db.Model):
 
     reservations = db.relationship("Reservation", backref="service", lazy=True)
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "duration_minutes": self.duration_minutes,
+            "price": self.price,
+            "active": self.active,
+            "created_at": self.created_at.isoformat() if self.created_at else None
+        }
+
 
 class Reservation(db.Model):
     __tablename__ = "reservations"
