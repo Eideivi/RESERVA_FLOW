@@ -22,4 +22,7 @@ def create_app():
     from app.routes.service_routes import service_bp
     app.register_blueprint(service_bp, url_prefix="/api/services")
 
+    from app.routes.employee_routes import employee_bp
+    app.register_blueprint(employee_bp, url_prefix="/api/employees")
+
     return app
