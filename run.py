@@ -14,3 +14,7 @@ def home():
 def init_db():
     db.create_all()
     print("Base de datos creada correctamente.")
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
