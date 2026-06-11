@@ -91,6 +91,24 @@ class Reservation(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "client_id": self.client_id,
+            "client_name": self.client.full_name if self.client else None,
+            "employee_id": self.employee_id,
+            "employee_name": self.employee.full_name if self.employee else None,
+            "service_id": self.service_id,
+            "service_name": self.service.name if self.service else None,
+            "reservation_date": self.reservation_date.isoformat() if self.reservation_date else None,
+            "start_time": self.start_time.strftime("%H:%M") if self.start_time else None,
+            "end_time": self.end_time.strftime("%H:%M") if self.end_time else None,
+            "status": self.status,
+            "notes": self.notes,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
 
 class Availability(db.Model):
     __tablename__ = "availability"

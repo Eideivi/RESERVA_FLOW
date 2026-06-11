@@ -28,4 +28,7 @@ def create_app():
     from app.routes.availability_routes import availability_bp
     app.register_blueprint(availability_bp, url_prefix="/api/availability")
 
+    from app.routes.reservation_routes import reservation_bp
+    app.register_blueprint(reservation_bp, url_prefix="/api/reservations")
+
     return app
