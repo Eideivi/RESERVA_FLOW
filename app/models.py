@@ -106,3 +106,14 @@ class Availability(db.Model):
     active = db.Column(db.Boolean, default=True)
 
     employee = db.relationship("Employee", backref="availability")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "employee_id": self.employee_id,
+            "employee_name": self.employee.full_name if self.employee else None,
+            "day_of_week": self.day_of_week,
+            "start_time": self.start_time.strftime("%H:%M") if self.start_time else None,
+            "end_time": self.end_time.strftime("%H:%M") if self.end_time else None,
+            "active": self.active
+        }

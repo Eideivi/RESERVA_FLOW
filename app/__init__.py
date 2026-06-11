@@ -25,4 +25,7 @@ def create_app():
     from app.routes.employee_routes import employee_bp
     app.register_blueprint(employee_bp, url_prefix="/api/employees")
 
+    from app.routes.availability_routes import availability_bp
+    app.register_blueprint(availability_bp, url_prefix="/api/availability")
+
     return app
