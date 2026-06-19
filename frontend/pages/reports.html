@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reportes · ReservaFlow</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="page-head">
+      <div>
+        <h1>Reportes</h1>
+        <p>Visualiza el comportamiento de tus reservas.</p>
+      </div>
+    </div>
+
+    <section class="stats-grid" id="reportStats"></section>
+
+    <section class="dash-grid" style="grid-template-columns:1.4fr 1fr">
+      <div class="card">
+        <div class="card__header"><h3>Reservas por mes</h3></div>
+        <div class="card__body"><canvas id="byMonth" height="120"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card__header"><h3>Estado de reservas</h3></div>
+        <div class="card__body"><canvas id="byStatus" height="120"></canvas></div>
+      </div>
+    </section>
+
+    <section class="mt">
+      <div class="card">
+        <div class="card__header"><h3>Servicios más solicitados</h3></div>
+        <div class="card__body"><canvas id="byService" height="90"></canvas></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/reports.js"></script>
+</body>
+</html>

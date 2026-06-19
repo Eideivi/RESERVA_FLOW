@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disponibilidad · ReservaFlow</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="page-head">
+      <div>
+        <h1>Disponibilidad</h1>
+        <p>Define los horarios semanales de cada empleado.</p>
+      </div>
+      <button class="btn btn--primary" id="newBtn"><i class="fa-solid fa-plus"></i> Agregar horario</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="field" style="margin:0;min-width:240px">
+        <select class="select" id="employeeFilter">
+          <option value="">Todos los empleados</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__body">
+        <div class="week-grid" id="weekGrid">
+          <div class="skeleton-row" style="grid-column:1/-1;height:120px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/availability.js"></script>
+</body>
+</html>

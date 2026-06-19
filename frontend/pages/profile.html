@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi perfil · ReservaFlow</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="page-head">
+      <div>
+        <h1>Mi perfil</h1>
+        <p>Actualiza tu información personal y contraseña.</p>
+      </div>
+    </div>
+
+    <div style="max-width:560px">
+      <div class="card">
+        <div class="card__body">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">
+            <span class="avatar" id="profileAvatar" style="width:60px;height:60px;font-size:22px">U</span>
+            <div>
+              <h3 id="profileName">—</h3>
+              <span class="badge badge--role" id="profileRole">—</span>
+            </div>
+          </div>
+
+          <form id="profileForm">
+            <div class="field">
+              <label for="p_name">Nombre completo</label>
+              <input class="input" id="p_name" />
+            </div>
+            <div class="field">
+              <label for="p_email">Correo electrónico</label>
+              <input class="input" type="email" id="p_email" />
+            </div>
+            <div class="field">
+              <label for="p_password">Nueva contraseña</label>
+              <input class="input" type="password" id="p_password" placeholder="Déjalo vacío para no cambiarla" />
+              <div class="hint">Mínimo 6 caracteres. El rol no puede modificarse aquí por seguridad.</div>
+            </div>
+            <button class="btn btn--primary" type="submit" id="saveBtn">
+              <i class="fa-solid fa-floppy-disk"></i> Guardar cambios
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/profile.js"></script>
+</body>
+</html>

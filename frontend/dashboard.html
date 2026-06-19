@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel · ReservaFlow</title>
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <!-- El layout (sidebar + topbar) se inyecta alrededor de este contenido -->
+  <div id="app">
+    <div class="page-head">
+      <div>
+        <h1 id="greeting">Hola 👋</h1>
+        <p>Este es el resumen de tu negocio hoy.</p>
+      </div>
+      <a class="btn btn--primary" href="pages/reservations.html">
+        <i class="fa-solid fa-plus"></i> Nueva reserva
+      </a>
+    </div>
+
+    <!-- Tarjetas de estadísticas -->
+    <section class="stats-grid" id="statsGrid">
+      <!-- Se renderizan desde dashboard.js -->
+    </section>
+
+    <!-- Reservas recientes + accesos rápidos -->
+    <section class="dash-grid">
+      <div class="card">
+        <div class="card__header">
+          <h3>Reservas recientes</h3>
+          <a class="btn btn--ghost btn--sm" href="pages/reservations.html">Ver todas</a>
+        </div>
+        <div class="card__body card__body--flush">
+          <div class="table-wrap">
+            <table class="data" id="recentTable">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Servicio</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="recentBody">
+                <tr><td colspan="4"><div class="skeleton-row"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><h3>Accesos rápidos</h3></div>
+        <div class="card__body" id="quickActions" style="display:flex;flex-direction:column;gap:10px;">
+          <!-- Se renderizan según el rol -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

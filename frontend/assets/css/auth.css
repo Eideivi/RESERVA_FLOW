@@ -1,0 +1,108 @@
+/* ============================================================
+   auth.css — Pantallas de login y registro (split-screen)
+   ============================================================ */
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+
+/* ---------- Panel izquierdo (marca) ---------- */
+.auth__aside {
+  background: var(--blue-dark);
+  background-image: radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.45), transparent 45%),
+                    radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.35), transparent 45%),
+                    linear-gradient(160deg, #1e3a8a, #172e6e);
+  color: var(--white);
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.auth__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.auth__brand .brand-mark { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+.auth__pitch h2 {
+  color: var(--white);
+  font-size: 34px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  max-width: 14ch;
+}
+.auth__pitch p { color: #c7d2fe; font-size: 16px; max-width: 38ch; }
+.auth__features {
+  list-style: none;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.auth__features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #dbeafe;
+  font-size: 14.5px;
+}
+.auth__features i {
+  color: #93c5fd;
+  background: rgba(255, 255, 255, 0.1);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.auth__legal { font-size: 13px; color: #94a8e0; }
+
+/* ---------- Panel derecho (formulario) ---------- */
+.auth__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: var(--white);
+}
+.auth__form {
+  width: 100%;
+  max-width: 380px;
+  animation: fadeUp 0.4s var(--ease);
+}
+.auth__form h1 { font-size: 26px; margin-bottom: 6px; }
+.auth__form .sub { color: var(--gray-500); margin-bottom: 28px; font-size: 14.5px; }
+.auth__switch { margin-top: 22px; text-align: center; font-size: 14px; color: var(--gray-500); }
+.auth__switch a { font-weight: 600; }
+
+.input-group { position: relative; }
+.input-group i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+  font-size: 14px;
+}
+.input-group .input { padding-left: 40px; }
+.input-group .toggle-pass {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  cursor: pointer;
+}
+
+@media (max-width: 880px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth__aside { display: none; }
+}

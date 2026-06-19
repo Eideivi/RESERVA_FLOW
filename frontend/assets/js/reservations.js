@@ -1,0 +1,505 @@
+/**
+ * reservations.js — Gestión de reservas.
+ * - admin: ve todas, puede crear para clientes, confirmar y cancelar.
+ * - client: ve sus reservas, crea para sí mismo y cancela las suyas.
+ */
+
+let _reservations = [];
+let _services = [];
+let _employees = [];
+
+const _user = getUser() || {};
+const _userRole = (_user.role || "client").toLowerCase();
+const _isAdmin = _userRole === "admin";
+const _isClient = _userRole === "client";
+const _isEmployee = _userRole === "employee";
+
+if (authGuard()) {
+  mountLayout("reservations");
+  setPageTitle("Reservas");
+  initReservations();
+}
+function initReservations() {
+  const newBtn = document.getElementById("newBtn");
+  const search = document.getElementById("search");
+  const statusFilter = document.getElementById("statusFilter");
+
+  if (newBtn) {
+    if (_isEmployee) {
+      newBtn.style.display = "none";
+    } else {
+      newBtn.addEventListener("click", openReservationModal);
+    }
+  } else {
+    console.warn("No se encontró #newBtn en reservations.html");
+  }
+
+  if (search) {
+    search.addEventListener("input", render);
+  } else {
+    console.warn("No se encontró #search en reservations.html");
+  }
+
+  if (statusFilter) {
+    statusFilter.addEventListener("change", render);
+  } else {
+    console.warn("No se encontró #statusFilter en reservations.html");
+  }
+
+  loadReservations();
+}
+
+async function loadReservations() {
+  const body = document.getElementById("tableBody");
+
+  if (!body) {
+    console.error("No se encontró #tableBody en reservations.html");
+    return;
+  }
+
+  try {
+    const data = await api.reservations.list();
+    _reservations = asArray(data);
+    render();
+  } catch (error) {
+    body.innerHTML = errorRow(7, error.message);
+  }
+}
+
+function render() {
+  const body = document.getElementById("tableBody");
+  const search = document.getElementById("search");
+  const statusFilter = document.getElementById("statusFilter");
+
+  if (!body) {
+    console.error("No se encontró #tableBody en reservations.html");
+    return;
+  }
+
+  const term = search ? search.value.toLowerCase() : "";
+  let status = statusFilter ? statusFilter.value : "";
+
+  // Por si el select usa "all" para todos los estados.
+  if (status === "all" || status === "todos") {
+    status = "";
+  }
+
+  let list = _reservations
+    .slice()
+    .sort((a, b) => {
+      const dateA = new Date(`${a.reservation_date}T${a.start_time || "00:00"}`);
+      const dateB = new Date(`${b.reservation_date}T${b.start_time || "00:00"}`);
+      return dateB - dateA;
+    });
+
+  if (status) {
+    list = list.filter((reservation) => reservation.status === status);
+  }
+
+  if (term) {
+    list = list.filter((reservation) => {
+      const clientName = (reservation.client_name || reservation.client || "").toLowerCase();
+      const serviceName = (reservation.service_name || reservation.service || "").toLowerCase();
+      const employeeName = (reservation.employee_name || reservation.employee || "").toLowerCase();
+
+      return (
+        clientName.includes(term) ||
+        serviceName.includes(term) ||
+        employeeName.includes(term)
+      );
+    });
+  }
+
+  if (list.length === 0) {
+    body.innerHTML = emptyRow(
+      7,
+      "fa-calendar-xmark",
+      "Sin reservas",
+      "No hay reservas que coincidan con el filtro."
+    );
+    return;
+  }
+
+  body.innerHTML = list
+    .map((reservation) => {
+      const canConfirm = _isAdmin && reservation.status === "pending";
+      const isOwner = String(reservation.client_id) === String(_user.id);
+
+      const canCancel =
+        reservation.status !== "cancelled" &&
+        (_isAdmin || isOwner);
+
+      let actions = "";
+
+      if (canConfirm) {
+        actions += `
+          <button class="btn btn--success btn--sm" data-confirm="${reservation.id}">
+            <i class="fa-solid fa-check"></i> Confirmar
+          </button>
+        `;
+      }
+
+      if (canCancel) {
+        actions += `
+          <button class="btn btn--ghost btn--sm" data-cancel="${reservation.id}">
+            <i class="fa-solid fa-ban"></i> Cancelar
+          </button>
+        `;
+      }
+
+      if (!actions) {
+        actions = '<span class="text-muted" style="font-size:13px">—</span>';
+      }
+
+      return `
+        <tr>
+          <td class="cell-strong">
+            ${escapeHtml(reservation.client_name || reservation.client || "—")}
+          </td>
+
+          <td>
+            ${escapeHtml(reservation.service_name || reservation.service || "—")}
+          </td>
+
+          <td>
+            ${escapeHtml(reservation.employee_name || reservation.employee || "—")}
+          </td>
+
+          <td>
+            ${formatDate(reservation.reservation_date)}
+          </td>
+
+          <td>
+            ${formatTime(reservation.start_time)}
+            ${reservation.end_time ? " – " + formatTime(reservation.end_time) : ""}
+          </td>
+
+          <td>
+            ${statusBadge(reservation.status)}
+          </td>
+
+          <td>
+            <div class="actions">
+              ${actions}
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  body.querySelectorAll("[data-confirm]").forEach((button) => {
+    button.addEventListener("click", () => {
+      confirmReservation(button.dataset.confirm);
+    });
+  });
+
+  body.querySelectorAll("[data-cancel]").forEach((button) => {
+    button.addEventListener("click", () => {
+      cancelReservation(button.dataset.cancel);
+    });
+  });
+}
+
+async function openReservationModal() {
+  if (_isEmployee) {
+    toast("Los empleados no pueden crear reservas.", "error");
+    return;
+  }
+
+  try {
+    if (_services.length === 0) {
+      _services = asArray(await api.services.list());
+    }
+
+    if (_employees.length === 0) {
+      _employees = asArray(await api.employees.list());
+    }
+  } catch (error) {
+    toast("No se pudieron cargar los datos: " + error.message, "error");
+    return;
+  }
+
+  const activeServices = _services.filter((service) => service.active !== false);
+  const activeEmployees = _employees.filter((employee) => employee.active !== false);
+
+  if (activeServices.length === 0) {
+    toast("Primero registra un servicio activo.", "error");
+    return;
+  }
+
+  if (activeEmployees.length === 0) {
+    toast("Primero registra un empleado activo.", "error");
+    return;
+  }
+
+  const serviceOptions = activeServices
+    .map(
+      (service) => `
+        <option value="${service.id}">
+          ${escapeHtml(service.name)} · ${service.duration_minutes || "?"} min
+        </option>
+      `
+    )
+    .join("");
+
+  const employeeOptions = activeEmployees
+    .map(
+      (employee) => `
+        <option value="${employee.id}">
+          ${escapeHtml(employee.full_name)}
+        </option>
+      `
+    )
+    .join("");
+
+  const clientField = _isAdmin
+    ? `
+      <div class="field">
+        <label for="r_client">ID del cliente</label>
+        <input 
+          class="input" 
+          type="number" 
+          id="r_client" 
+          placeholder="Ej: 2" 
+        />
+        <div class="hint">
+          Como admin, indica el ID del cliente para quien creas la reserva.
+        </div>
+      </div>
+    `
+    : "";
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  openModal({
+    title: "Nueva reserva",
+    bodyHtml: `
+      <form id="resForm">
+        ${clientField}
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="r_service">Servicio</label>
+            <select class="select" id="r_service">
+              ${serviceOptions}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="r_employee">Empleado</label>
+            <select class="select" id="r_employee">
+              ${employeeOptions}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="r_date">Fecha</label>
+            <input 
+              class="input" 
+              type="date" 
+              id="r_date" 
+              min="${today}" 
+              value="${today}" 
+            />
+          </div>
+
+          <div class="field">
+            <label for="r_time">Hora de inicio</label>
+            <input 
+              class="input" 
+              type="time" 
+              id="r_time" 
+              value="10:00" 
+            />
+          </div>
+        </div>
+
+        <div class="field field--full">
+          <label for="r_notes">Notas opcionales</label>
+          <textarea 
+            class="textarea" 
+            id="r_notes" 
+            placeholder="Detalles adicionales..."
+          ></textarea>
+        </div>
+      </form>
+    `,
+    footerHtml: `
+      <button class="btn btn--ghost" id="cancelBtn">Cancelar</button>
+      <button class="btn btn--primary" id="saveBtn">Crear reserva</button>
+    `,
+  });
+
+  document.getElementById("cancelBtn")?.addEventListener("click", closeModal);
+
+  document.getElementById("saveBtn")?.addEventListener("click", async () => {
+    const employeeId = parseInt(document.getElementById("r_employee").value, 10);
+    const serviceId = parseInt(document.getElementById("r_service").value, 10);
+    const reservationDate = document.getElementById("r_date").value;
+    const startTime = document.getElementById("r_time").value;
+    const notes = document.getElementById("r_notes").value.trim();
+
+    const payload = {
+      employee_id: employeeId,
+      service_id: serviceId,
+      reservation_date: reservationDate,
+      start_time: startTime,
+      notes: notes,
+    };
+
+    if (_isAdmin) {
+      const clientInput = document.getElementById("r_client");
+      const clientId = parseInt(clientInput.value, 10);
+
+      if (!clientInput.value || Number.isNaN(clientId)) {
+        toast("Indica un ID de cliente válido.", "error");
+        return;
+      }
+
+      payload.client_id = clientId;
+    }
+
+    if (!payload.employee_id || Number.isNaN(payload.employee_id)) {
+      toast("Debes seleccionar un empleado válido.", "error");
+      return;
+    }
+
+    if (!payload.service_id || Number.isNaN(payload.service_id)) {
+      toast("Debes seleccionar un servicio válido.", "error");
+      return;
+    }
+
+    if (!payload.reservation_date) {
+      toast("La fecha es obligatoria.", "error");
+      return;
+    }
+
+    if (!payload.start_time) {
+      toast("La hora de inicio es obligatoria.", "error");
+      return;
+    }
+
+    const btn = document.getElementById("saveBtn");
+    btnLoading(btn, true);
+
+    try {
+      const response = await api.reservations.create(payload);
+
+      const emailSent =
+        response &&
+        (
+          response.email_sent ||
+          response.reservation?.email_sent
+        );
+
+      toast(
+        emailSent
+          ? "Reserva creada y correo enviado."
+          : "Reserva creada correctamente.",
+        "success"
+      );
+
+      closeModal();
+      await loadReservations();
+    } catch (error) {
+      toast(error.message, "error");
+      btnLoading(btn, false);
+    }
+  });
+}
+
+async function confirmReservation(id) {
+  const ok = await confirmDialog({
+    title: "Confirmar reserva",
+    message: "Se marcará la reserva como confirmada. ¿Continuar?",
+    confirmText: "Confirmar",
+    danger: false,
+  });
+
+  if (!ok) return;
+
+  try {
+    await api.reservations.confirm(id);
+    toast("Reserva confirmada correctamente.", "success");
+    await loadReservations();
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function cancelReservation(id) {
+  const ok = await confirmDialog({
+    title: "Cancelar reserva",
+    message: "Esta acción cancelará la reserva. ¿Deseas continuar?",
+    confirmText: "Sí, cancelar",
+  });
+
+  if (!ok) return;
+
+  try {
+    await api.reservations.cancel(id);
+    toast("Reserva cancelada correctamente.", "success");
+    await loadReservations();
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+/* ---------- Helpers compartidos ---------- */
+
+function asArray(data) {
+  if (Array.isArray(data)) return data;
+  if (!data) return [];
+
+  return (
+    data.items ||
+    data.results ||
+    data.data ||
+    data.reservations ||
+    data.services ||
+    data.employees ||
+    []
+  );
+}
+
+function emptyRow(cols, icon, title, msg) {
+  return `
+    <tr>
+      <td colspan="${cols}">
+        <div class="empty-state">
+          <i class="fa-solid ${icon}"></i>
+          <h4>${title}</h4>
+          <p>${msg}</p>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function errorRow(cols, msg) {
+  return `
+    <tr>
+      <td colspan="${cols}">
+        <div class="empty-state">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h4>Error al cargar</h4>
+          <p>${escapeHtml(msg)}</p>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function btnLoading(btn, loading) {
+  if (!btn) return;
+
+  if (loading) {
+    btn.dataset.original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span>`;
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = btn.dataset.original;
+  }
+}
