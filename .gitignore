@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 instance/
 *.db
+firebase_credentials/
+.DS_Store
