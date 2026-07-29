@@ -89,11 +89,21 @@ class ApiError extends Error {
 /* Petición genérica                                                   */
 /* ------------------------------------------------------------------ */
 
-async function request(endpoint, { method = "GET", body = null, auth = true } = {}) {
-  const headers = { "Content-Type": "application/json" };
+async function request(
+  endpoint,
+  {
+    method = "GET",
+    body = null,
+    auth = true,
+  } = {}
+) {
+  const headers = {
+    "Content-Type": "application/json",
+  };
 
   if (auth) {
     const token = getToken();
+
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
@@ -115,7 +125,9 @@ async function request(endpoint, { method = "GET", body = null, auth = true } = 
     );
   }
 
-  if (response.status === 204) return null;
+  if (response.status === 204) {
+    return null;
+  }
 
   let data = null;
   const text = await response.text();
@@ -124,7 +136,9 @@ async function request(endpoint, { method = "GET", body = null, auth = true } = 
     try {
       data = JSON.parse(text);
     } catch {
-      data = { message: text };
+      data = {
+        message: text,
+      };
     }
   }
 
@@ -135,7 +149,11 @@ async function request(endpoint, { method = "GET", body = null, auth = true } = 
       clearSession();
     }
 
-    throw new ApiError(response.status, message, data);
+    throw new ApiError(
+      response.status,
+      message,
+      data
+    );
   }
 
   return data;
@@ -146,23 +164,36 @@ async function request(endpoint, { method = "GET", body = null, auth = true } = 
 /* ------------------------------------------------------------------ */
 
 function friendlyError(status, data) {
-  const backendMsg = data && (data.message || data.error || data.msg);
+  const backendMsg =
+    data &&
+    (
+      data.message ||
+      data.error ||
+      data.msg
+    );
 
   switch (status) {
     case 400:
       return backendMsg || "Los datos enviados no son válidos.";
+
     case 401:
       return backendMsg || "Tu sesión expiró. Inicia sesión de nuevo.";
+
     case 403:
       return backendMsg || "No tienes permisos para realizar esta acción.";
+
     case 404:
       return backendMsg || "No se encontró el recurso solicitado.";
+
     case 409:
       return backendMsg || "Hay un conflicto con los datos enviados.";
+
     case 422:
       return backendMsg || "Faltan datos o el formato es incorrecto.";
+
     case 500:
       return backendMsg || "Ocurrió un error en el servidor. Intenta más tarde.";
+
     default:
       return backendMsg || "Ocurrió un error inesperado.";
   }
@@ -191,16 +222,23 @@ const api = {
 
     me: async () => {
       const data = await request("/auth/me");
-      return unwrapObject(data, "user");
+
+      return unwrapObject(
+        data,
+        "user"
+      );
     },
 
     updateMe: async (data) => {
-      const res = await request("/auth/me", {
+      const response = await request("/auth/me", {
         method: "PUT",
         body: data,
       });
 
-      return unwrapObject(res, "user");
+      return unwrapObject(
+        response,
+        "user"
+      );
     },
   },
 
@@ -208,12 +246,20 @@ const api = {
   services: {
     list: async () => {
       const data = await request("/services");
-      return unwrapArray(data, "services");
+
+      return unwrapArray(
+        data,
+        "services"
+      );
     },
 
     get: async (id) => {
       const data = await request(`/services/${id}`);
-      return unwrapObject(data, "service");
+
+      return unwrapObject(
+        data,
+        "service"
+      );
     },
 
     create: (data) =>
@@ -238,12 +284,20 @@ const api = {
   employees: {
     list: async () => {
       const data = await request("/employees");
-      return unwrapArray(data, "employees");
+
+      return unwrapArray(
+        data,
+        "employees"
+      );
     },
 
     get: async (id) => {
       const data = await request(`/employees/${id}`);
-      return unwrapObject(data, "employee");
+
+      return unwrapObject(
+        data,
+        "employee"
+      );
     },
 
     create: (data) =>
@@ -268,17 +322,49 @@ const api = {
   availability: {
     list: async () => {
       const data = await request("/availability");
-      return unwrapArray(data, "availabilities");
+
+      return unwrapArray(
+        data,
+        "availabilities"
+      );
     },
 
     byEmployee: async (employeeId) => {
-      const data = await request(`/availability?employee_id=${employeeId}`);
-      return unwrapArray(data, "availabilities");
+      const data = await request(
+        `/availability?employee_id=${employeeId}`
+      );
+
+      return unwrapArray(
+        data,
+        "availabilities"
+      );
+    },
+
+    availableSlots: async (
+      employeeId,
+      serviceId,
+      date
+    ) => {
+      const params = new URLSearchParams({
+        employee_id: employeeId,
+        service_id: serviceId,
+        date: date,
+      });
+
+      return request(
+        `/availability/slots?${params.toString()}`
+      );
     },
 
     get: async (id) => {
-      const data = await request(`/availability/${id}`);
-      return unwrapObject(data, "availability");
+      const data = await request(
+        `/availability/${id}`
+      );
+
+      return unwrapObject(
+        data,
+        "availability"
+      );
     },
 
     create: (data) =>
@@ -303,12 +389,22 @@ const api = {
   reservations: {
     list: async () => {
       const data = await request("/reservations");
-      return unwrapArray(data, "reservations");
+
+      return unwrapArray(
+        data,
+        "reservations"
+      );
     },
 
     get: async (id) => {
-      const data = await request(`/reservations/${id}`);
-      return unwrapObject(data, "reservation");
+      const data = await request(
+        `/reservations/${id}`
+      );
+
+      return unwrapObject(
+        data,
+        "reservation"
+      );
     },
 
     create: (data) =>
@@ -318,13 +414,19 @@ const api = {
       }),
 
     confirm: (id) =>
-      request(`/reservations/${id}/confirm`, {
-        method: "PATCH",
-      }),
+      request(
+        `/reservations/${id}/confirm`,
+        {
+          method: "PATCH",
+        }
+      ),
 
     cancel: (id) =>
-      request(`/reservations/${id}/cancel`, {
-        method: "PATCH",
-      }),
+      request(
+        `/reservations/${id}/cancel`,
+        {
+          method: "PATCH",
+        }
+      ),
   },
 };
