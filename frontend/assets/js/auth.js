@@ -351,10 +351,36 @@ function confirmDialog({ title = "Confirmar", message, confirmText = "Confirmar"
 /** Muestra un badge de estado coloreado para reservas. */
 function statusBadge(status) {
   const map = {
-    pending: { label: "Pendiente", cls: "badge--warning" },
-    confirmed: { label: "Confirmada", cls: "badge--success" },
-    cancelled: { label: "Cancelada", cls: "badge--danger" },
+    pending: {
+      label: "Pendiente",
+      cls: "badge--warning",
+    },
+    confirmed: {
+      label: "Confirmada",
+      cls: "badge--success",
+    },
+    completed: {
+      label: "Completada",
+      cls: "badge--success",
+    },
+    cancelled: {
+      label: "Cancelada",
+      cls: "badge--danger",
+    },
+    no_show: {
+      label: "No asistió",
+      cls: "badge--danger",
+    },
   };
-  const s = map[status] || { label: status, cls: "badge--muted" };
-  return `<span class="badge ${s.cls}">${s.label}</span>`;
+
+  const item = map[status] || {
+    label: status,
+    cls: "",
+  };
+
+  return `
+    <span class="badge ${item.cls}">
+      ${item.label}
+    </span>
+  `;
 }

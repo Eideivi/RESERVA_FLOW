@@ -177,18 +177,30 @@ function render() {
   body.innerHTML = list
     .map((reservation) => {
       const canConfirm =
-        _isAdmin &&
-        reservation.status === "pending";
+  _isAdmin &&
+  reservation.status === "pending";
 
-      const isOwner =
-        String(reservation.client_id) ===
-        String(_user.id);
+const canComplete =
+  _isAdmin &&
+  reservation.status === "confirmed";
 
-      const canCancel =
-        reservation.status !== "cancelled" &&
-        (_isAdmin || isOwner);
+  const canNoShow =
+  _isAdmin &&
+  reservation.status === "confirmed";
 
-      let actions = "";
+const isOwner =
+  String(reservation.client_id) ===
+  String(_user.id);
+
+  const canCancel =
+  ![
+    "cancelled",
+    "completed",
+    "no_show",
+  ].includes(reservation.status) &&
+  (_isAdmin || isOwner);
+
+let actions = "";
 
       if (canConfirm) {
         actions += `
@@ -198,6 +210,28 @@ function render() {
           >
             <i class="fa-solid fa-check"></i>
             Confirmar
+          </button>
+        `;
+      }
+      if (canComplete) {
+        actions += `
+          <button
+            class="btn btn--primary btn--sm"
+            data-complete="${reservation.id}"
+          >
+            <i class="fa-solid fa-circle-check"></i>
+            Completar
+          </button>
+        `;
+      }
+      if (canNoShow) {
+        actions += `
+          <button
+            class="btn btn--ghost btn--sm"
+            data-no-show="${reservation.id}"
+          >
+            <i class="fa-solid fa-user-slash"></i>
+            No asistió
           </button>
         `;
       }
@@ -300,6 +334,32 @@ function render() {
         }
       );
     });
+
+    body
+  .querySelectorAll("[data-complete]")
+  .forEach((button) => {
+    button.addEventListener(
+      "click",
+      () => {
+        completeReservation(
+          button.dataset.complete
+        );
+      }
+    );
+  });
+
+  body
+  .querySelectorAll("[data-no-show]")
+  .forEach((button) => {
+    button.addEventListener(
+      "click",
+      () => {
+        markReservationNoShow(
+          button.dataset.noShow
+        );
+      }
+    );
+  });
 
   body
     .querySelectorAll("[data-cancel]")
@@ -889,6 +949,66 @@ async function confirmReservation(id) {
 
     toast(
       "Reserva confirmada correctamente.",
+      "success"
+    );
+
+    await loadReservations();
+  } catch (error) {
+    toast(
+      error.message,
+      "error"
+    );
+  }
+}
+
+async function completeReservation(id) {
+  const ok = await confirmDialog({
+    title: "Completar reserva",
+    message:
+      "La reserva se marcará como completada. ¿Deseas continuar?",
+    confirmText: "Completar",
+    danger: false,
+  });
+
+  if (!ok) {
+    return;
+  }
+
+  try {
+    await api.reservations.complete(id);
+
+    toast(
+      "Reserva completada correctamente.",
+      "success"
+    );
+
+    await loadReservations();
+  } catch (error) {
+    toast(
+      error.message,
+      "error"
+    );
+  }
+}
+
+async function markReservationNoShow(id) {
+  const ok = await confirmDialog({
+    title: "Marcar como no asistió",
+    message:
+      "La reserva se marcará como no asistió. ¿Deseas continuar?",
+    confirmText: "No asistió",
+    danger: true,
+  });
+
+  if (!ok) {
+    return;
+  }
+
+  try {
+    await api.reservations.noShow(id);
+
+    toast(
+      "Reserva marcada como no asistió.",
       "success"
     );
 

@@ -262,10 +262,25 @@ def confirm_reservation(reservation_id):
             "error": "Reserva no encontrada."
         }), 404
 
+    if reservation.status == "confirmed":
+        return jsonify({
+            "error": "La reserva ya está confirmada."
+        }), 400
+
     if reservation.status == "cancelled":
         return jsonify({
+            "error": "No se puede confirmar una reserva cancelada."
+        }), 400
+
+    if reservation.status == "completed":
+        return jsonify({
+            "error": "No se puede confirmar una reserva completada."
+        }), 400
+
+    if reservation.status != "pending":
+        return jsonify({
             "error": (
-                "No se puede confirmar una reserva cancelada."
+                "Solo se pueden confirmar reservas pendientes."
             )
         }), 400
 
@@ -279,9 +294,112 @@ def confirm_reservation(reservation_id):
 
 
 @reservation_bp.route(
+    "/<int:reservation_id>/complete",
+    methods=["PATCH"]
+)
+@role_required("admin")
+def complete_reservation(reservation_id):
+    reservation = Reservation.query.get(reservation_id)
+
+    if not reservation:
+        return jsonify({
+            "error": "Reserva no encontrada."
+        }), 404
+
+    if reservation.status == "completed":
+        return jsonify({
+            "error": "La reserva ya está completada."
+        }), 400
+
+    if reservation.status == "cancelled":
+        return jsonify({
+            "error": "No se puede completar una reserva cancelada."
+        }), 400
+
+    if reservation.status == "pending":
+        return jsonify({
+            "error": (
+                "La reserva debe confirmarse antes de completarla."
+            )
+        }), 400
+
+    if reservation.status != "confirmed":
+        return jsonify({
+            "error": (
+                "Solo se pueden completar reservas confirmadas."
+            )
+        }), 400
+
+    reservation.status = "completed"
+    db.session.commit()
+
+    return jsonify({
+        "message": "Reserva completada correctamente.",
+        "reservation": reservation.to_dict()
+    }), 200
+
+
+@reservation_bp.route(
     "/<int:reservation_id>/cancel",
     methods=["PATCH"]
 )
+@reservation_bp.route(
+    "/<int:reservation_id>/no-show",
+    methods=["PATCH"]
+)
+@role_required("admin")
+def mark_reservation_no_show(reservation_id):
+    reservation = Reservation.query.get(reservation_id)
+
+    if not reservation:
+        return jsonify({
+            "error": "Reserva no encontrada."
+        }), 404
+
+    if reservation.status == "no_show":
+        return jsonify({
+            "error": "La reserva ya está marcada como no asistió."
+        }), 400
+
+    if reservation.status == "cancelled":
+        return jsonify({
+            "error": (
+                "No se puede marcar como no asistió "
+                "una reserva cancelada."
+            )
+        }), 400
+
+    if reservation.status == "completed":
+        return jsonify({
+            "error": (
+                "No se puede marcar como no asistió "
+                "una reserva completada."
+            )
+        }), 400
+
+    if reservation.status == "pending":
+        return jsonify({
+            "error": (
+                "La reserva debe estar confirmada antes "
+                "de marcarla como no asistió."
+            )
+        }), 400
+
+    if reservation.status != "confirmed":
+        return jsonify({
+            "error": (
+                "Solo se pueden marcar como no asistió "
+                "las reservas confirmadas."
+            )
+        }), 400
+
+    reservation.status = "no_show"
+    db.session.commit()
+
+    return jsonify({
+        "message": "Reserva marcada como no asistió correctamente.",
+        "reservation": reservation.to_dict()
+    }), 200
 @jwt_required()
 def cancel_reservation(reservation_id):
     current_user_id = int(get_jwt_identity())
@@ -308,6 +426,13 @@ def cancel_reservation(reservation_id):
     if reservation.status == "cancelled":
         return jsonify({
             "error": "La reserva ya estaba cancelada."
+        }), 400
+
+    if reservation.status == "completed":
+        return jsonify({
+            "error": (
+                "No se puede cancelar una reserva completada."
+            )
         }), 400
 
     reservation.status = "cancelled"

@@ -413,13 +413,37 @@ const api = {
         body: data,
       }),
 
-    confirm: (id) =>
-      request(
-        `/reservations/${id}/confirm`,
-        {
-          method: "PATCH",
-        }
-      ),
+      confirm: (id) =>
+        request(
+          `/reservations/${id}/confirm`,
+          {
+            method: "PATCH",
+          }
+        ),
+      
+      complete: (id) =>
+        request(
+          `/reservations/${id}/complete`,
+          {
+            method: "PATCH",
+          }
+        ),
+      
+      noShow: (id) =>
+        request(
+          `/reservations/${id}/no-show`,
+          {
+            method: "PATCH",
+          }
+        ),
+      
+      cancel: (id) =>
+        request(
+          `/reservations/${id}/cancel`,
+          {
+            method: "PATCH",
+          }
+        ),
 
     cancel: (id) =>
       request(
