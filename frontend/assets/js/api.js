@@ -385,6 +385,26 @@ const api = {
       }),
   },
 
+  // ----- Usuarios -----
+users: {
+  clients: async (search = "") => {
+    const params = new URLSearchParams();
+
+    if (search.trim()) {
+      params.set("search", search.trim());
+    }
+
+    const query = params.toString();
+    const endpoint = query
+      ? `/users/clients?${query}`
+      : "/users/clients";
+
+    const data = await request(endpoint);
+
+    return unwrapArray(data, "clients");
+  },
+},
+
   // ----- Reservas -----
   reservations: {
     list: async () => {

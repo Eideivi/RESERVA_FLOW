@@ -456,23 +456,39 @@ async function openReservationModal() {
     )
     .join("");
 
-  const clientField = _isAdmin
+    const clientField = _isAdmin
     ? `
-      <div class="field">
-        <label for="r_client">
-          ID del cliente
+      <div class="field field--full">
+        <label for="r_client_search">
+          Buscar cliente
         </label>
-
+  
         <input
           class="input"
-          type="number"
-          id="r_client"
-          placeholder="Ej: 2"
+          type="search"
+          id="r_client_search"
+          placeholder="Escribe el nombre o correo del cliente"
+          autocomplete="off"
         />
-
-        <div class="hint">
-          Como administrador, indica el ID del
-          cliente para quien creas la reserva.
+  
+        <select
+          class="select"
+          id="r_client_results"
+          disabled
+        >
+          <option value="">
+            Escribe para buscar clientes
+          </option>
+        </select>
+  
+        <input
+          type="hidden"
+          id="r_client"
+          value=""
+        />
+  
+        <div class="hint" id="r_client_hint">
+          Selecciona un cliente de los resultados.
         </div>
       </div>
     `
@@ -626,8 +642,144 @@ async function openReservationModal() {
   const saveButton =
     document.getElementById("saveBtn");
 
-  const cancelButton =
-    document.getElementById("cancelBtn");
+    const clientSearchInput =
+    document.getElementById("r_client_search");
+  
+  const clientResultsSelect =
+    document.getElementById("r_client_results");
+  
+  const clientHiddenInput =
+    document.getElementById("r_client");
+  
+  const clientHint =
+    document.getElementById("r_client_hint");
+  
+  let clientSearchTimer = null;
+  
+  async function searchClients() {
+    if (!_isAdmin) {
+      return;
+    }
+  
+    const searchTerm =
+      clientSearchInput.value.trim();
+  
+    clientHiddenInput.value = "";
+    clientResultsSelect.disabled = true;
+  
+    if (searchTerm.length < 2) {
+      clientResultsSelect.innerHTML = `
+        <option value="">
+          Escribe al menos 2 caracteres
+        </option>
+      `;
+  
+      clientHint.textContent =
+        "Puedes buscar por nombre o correo.";
+  
+      return;
+    }
+  
+    clientResultsSelect.innerHTML = `
+      <option value="">
+        Buscando clientes...
+      </option>
+    `;
+  
+    clientHint.textContent =
+      "Consultando clientes registrados...";
+  
+    try {
+      const clients =
+        await api.users.clients(searchTerm);
+  
+      if (clients.length === 0) {
+        clientResultsSelect.innerHTML = `
+          <option value="">
+            No se encontraron clientes
+          </option>
+        `;
+  
+        clientHint.textContent =
+          "No hay clientes que coincidan con la búsqueda.";
+  
+        return;
+      }
+  
+      const clientOptions = clients
+        .map(
+          (client) => `
+            <option value="${client.id}">
+              ${escapeHtml(client.full_name)}
+              · ${escapeHtml(client.email)}
+            </option>
+          `
+        )
+        .join("");
+  
+      clientResultsSelect.innerHTML = `
+        <option value="">
+          Selecciona un cliente
+        </option>
+  
+        ${clientOptions}
+      `;
+  
+      clientResultsSelect.disabled = false;
+  
+      clientHint.textContent =
+        `${clients.length} cliente(s) encontrado(s).`;
+    } catch (error) {
+      clientResultsSelect.innerHTML = `
+        <option value="">
+          Error al buscar clientes
+        </option>
+      `;
+  
+      clientHint.textContent =
+        error.message;
+  
+      toast(
+        error.message,
+        "error"
+      );
+    }
+  }
+  
+  if (_isAdmin) {
+    clientSearchInput?.addEventListener(
+      "input",
+      () => {
+        clearTimeout(clientSearchTimer);
+  
+        clientSearchTimer = setTimeout(
+          searchClients,
+          350
+        );
+      }
+    );
+  
+    clientResultsSelect?.addEventListener(
+      "change",
+      () => {
+        clientHiddenInput.value =
+          clientResultsSelect.value;
+  
+        if (clientResultsSelect.value) {
+          const selectedOption =
+            clientResultsSelect.options[
+              clientResultsSelect.selectedIndex
+            ];
+  
+          clientHint.textContent =
+            `Cliente seleccionado: ${selectedOption.textContent.trim()}`;
+        } else {
+          clientHint.textContent =
+            "Selecciona un cliente de los resultados.";
+        }
+      }
+    );
+  }
 
   let slotsRequestNumber = 0;
 
