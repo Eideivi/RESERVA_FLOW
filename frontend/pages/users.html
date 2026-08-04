@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Usuarios · ReservaFlow</title>
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/main.css"
+  />
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/components.css"
+  />
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/dashboard.css"
+  />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+  <div id="app">
+    <div class="page-head">
+      <div>
+        <h1>Usuarios</h1>
+
+        <p>
+          Consulta los clientes y empleados registrados
+          en ReservaFlow.
+        </p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+          class="input"
+          id="search"
+          type="search"
+          placeholder="Buscar por nombre o correo..."
+          autocomplete="off"
+        />
+      </div>
+
+      <select
+        class="select"
+        id="roleFilter"
+      >
+        <option value="">
+          Todos los tipos
+        </option>
+
+        <option value="client">
+          Clientes
+        </option>
+
+        <option value="employee">
+          Empleados
+        </option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Tipo</th>
+              <th>Teléfono</th>
+              <th>Fecha de registro</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="6">
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/users.js"></script>
+</body>
+</html>

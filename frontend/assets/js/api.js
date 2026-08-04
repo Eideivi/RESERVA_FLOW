@@ -387,6 +387,28 @@ const api = {
 
   // ----- Usuarios -----
 users: {
+  list: async (search = "", role = "") => {
+    const params = new URLSearchParams();
+
+    if (search.trim()) {
+      params.set("search", search.trim());
+    }
+
+    if (role.trim()) {
+      params.set("role", role.trim());
+    }
+
+    const query = params.toString();
+
+    const endpoint = query
+      ? `/users?${query}`
+      : "/users";
+
+    const data = await request(endpoint);
+
+    return unwrapArray(data, "users");
+  },
+
   clients: async (search = "") => {
     const params = new URLSearchParams();
 
@@ -395,6 +417,7 @@ users: {
     }
 
     const query = params.toString();
+
     const endpoint = query
       ? `/users/clients?${query}`
       : "/users/clients";

@@ -158,13 +158,62 @@ user.role = (user.role || "client").toLowerCase();
 
   // Definición del menú. Algunos ítems sólo aparecen para admin.
   const nav = [
-    { id: "dashboard", label: "Panel", icon: "fa-gauge-high", href: "dashboard.html", roles: ["admin", "client", "employee"] },
-    { id: "reservations", label: "Reservas", icon: "fa-calendar-check", href: "pages/reservations.html", roles: ["admin", "client", "employee"] },
-    { id: "services", label: "Servicios", icon: "fa-scissors", href: "pages/services.html", roles: ["admin"] },
-    { id: "employees", label: "Empleados", icon: "fa-users", href: "pages/employees.html", roles: ["admin"] },
-    { id: "availability", label: "Disponibilidad", icon: "fa-clock", href: "pages/availability.html", roles: ["admin"] },
-    { id: "reports", label: "Reportes", icon: "fa-chart-column", href: "pages/reports.html", roles: ["admin"] },
-    { id: "profile", label: "Mi perfil", icon: "fa-user-gear", href: "pages/profile.html", roles: ["admin", "client", "employee"] },
+    {
+      id: "dashboard",
+      label: "Panel",
+      icon: "fa-gauge-high",
+      href: "dashboard.html",
+      roles: ["admin", "client", "employee"],
+    },
+    {
+      id: "reservations",
+      label: "Reservas",
+      icon: "fa-calendar-check",
+      href: "pages/reservations.html",
+      roles: ["admin", "client", "employee"],
+    },
+    {
+      id: "services",
+      label: "Servicios",
+      icon: "fa-scissors",
+      href: "pages/services.html",
+      roles: ["admin"],
+    },
+    {
+      id: "employees",
+      label: "Empleados",
+      icon: "fa-users",
+      href: "pages/employees.html",
+      roles: ["admin"],
+    },
+    {
+      id: "users",
+      label: "Usuarios",
+      icon: "fa-user-group",
+      href: "pages/users.html",
+      roles: ["admin"],
+    },
+    {
+      id: "availability",
+      label: "Disponibilidad",
+      icon: "fa-clock",
+      href: "pages/availability.html",
+      roles: ["admin"],
+    },
+    {
+      id: "reports",
+      label: "Reportes",
+      icon: "fa-chart-column",
+      href: "pages/reports.html",
+      roles: ["admin"],
+    },
+    {
+      id: "profile",
+      label: "Mi perfil",
+      icon: "fa-user-gear",
+      href: "pages/profile.html",
+      roles: ["admin", "client", "employee"],
+    },
   ];
 
   const items = nav
