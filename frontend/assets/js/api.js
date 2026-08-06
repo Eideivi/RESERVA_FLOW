@@ -6,7 +6,16 @@
  */
 
 // URL base del backend Flask.
-const API_URL = "http://127.0.0.1:5000/api";
+// En desarrollo utiliza Flask local.
+// En el sitio publicado utiliza la API de Render.
+
+const IS_LOCAL =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
+const API_URL = IS_LOCAL
+  ? "http://127.0.0.1:5000/api"
+  : "https://reservaflow-api.onrender.com/api";
 
 // Claves usadas en localStorage.
 const TOKEN_KEY = "reservaflow_token";
