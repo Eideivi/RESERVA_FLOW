@@ -636,13 +636,16 @@ async function openReservationModal() {
   const timeSelect =
     document.getElementById("r_time");
 
-  const timeHint =
+    const timeHint =
     document.getElementById("r_time_hint");
-
+  
   const saveButton =
     document.getElementById("saveBtn");
-
-    const clientSearchInput =
+  
+  const cancelButton =
+    document.getElementById("cancelBtn");
+  
+  const clientSearchInput =
     document.getElementById("r_client_search");
   
   const clientResultsSelect =

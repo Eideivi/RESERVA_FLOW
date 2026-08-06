@@ -238,10 +238,18 @@ user.role = (user.role || "client").toLowerCase();
 
   const layout = `
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar__brand">
-        <span class="brand-mark"><i class="fa-solid fa-calendar-day"></i></span>
-        <span class="brand-name">Reserva<strong>Flow</strong></span>
-      </div>
+      <div class="sidebar__brand hair-shelter-sidebar-brand">
+  <img
+    class="hair-shelter-sidebar-brand__logo"
+    src="${resolvePath("assets/images/hair-shelter-isotipo.png")}"
+    alt="Hair Shelter"
+  />
+
+  <div class="hair-shelter-sidebar-brand__text">
+    <span>Hair Shelter</span>
+    <small>Powered by ReservaFlow</small>
+  </div>
+</div>
       <nav class="sidebar__nav">${items}</nav>
       <button class="sidebar__collapse" id="sidebarCollapse" title="Colapsar menú">
         <i class="fa-solid fa-angles-left"></i>

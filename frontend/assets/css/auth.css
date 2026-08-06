@@ -1,108 +1,439 @@
 /* ============================================================
-   auth.css — Pantallas de login y registro (split-screen)
+   auth.css — Login y registro de Hair Shelter / ReservaFlow
    ============================================================ */
 
-.auth {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-}
-
-/* ---------- Panel izquierdo (marca) ---------- */
-.auth__aside {
-  background: var(--blue-dark);
-  background-image: radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.45), transparent 45%),
-                    radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.35), transparent 45%),
-                    linear-gradient(160deg, #1e3a8a, #172e6e);
-  color: var(--white);
-  padding: 56px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-.auth__brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 22px;
-  font-weight: 700;
-}
-.auth__brand .brand-mark { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
-.auth__pitch h2 {
-  color: var(--white);
-  font-size: 34px;
-  line-height: 1.2;
-  margin-bottom: 16px;
-  max-width: 14ch;
-}
-.auth__pitch p { color: #c7d2fe; font-size: 16px; max-width: 38ch; }
-.auth__features {
-  list-style: none;
-  margin-top: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.auth__features li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #dbeafe;
-  font-size: 14.5px;
-}
-.auth__features i {
-  color: #93c5fd;
-  background: rgba(255, 255, 255, 0.1);
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-}
-.auth__legal { font-size: 13px; color: #94a8e0; }
-
-/* ---------- Panel derecho (formulario) ---------- */
-.auth__main {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-  background: var(--white);
-}
-.auth__form {
-  width: 100%;
-  max-width: 380px;
-  animation: fadeUp 0.4s var(--ease);
-}
-.auth__form h1 { font-size: 26px; margin-bottom: 6px; }
-.auth__form .sub { color: var(--gray-500); margin-bottom: 28px; font-size: 14.5px; }
-.auth__switch { margin-top: 22px; text-align: center; font-size: 14px; color: var(--gray-500); }
-.auth__switch a { font-weight: 600; }
-
-.input-group { position: relative; }
-.input-group i {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--gray-400);
-  font-size: 14px;
-}
-.input-group .input { padding-left: 40px; }
-.input-group .toggle-pass {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--gray-400);
-  cursor: pointer;
-}
-
-@media (max-width: 880px) {
-  .auth { grid-template-columns: 1fr; }
-  .auth__aside { display: none; }
-}
+   .auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    background: #f2f1e8;
+  }
+  
+  /* ============================================================
+     Panel izquierdo — Identidad Hair Shelter
+     ============================================================ */
+  
+  .auth__aside {
+    min-height: 100vh;
+    padding: 52px 58px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    position: relative;
+    overflow: hidden;
+  
+    color: #ffffff;
+  
+    background:
+      radial-gradient(
+        circle at 15% 15%,
+        rgba(128, 157, 210, 0.38),
+        transparent 32%
+      ),
+      radial-gradient(
+        circle at 85% 82%,
+        rgba(128, 157, 210, 0.24),
+        transparent 36%
+      ),
+      linear-gradient(
+        145deg,
+        #234970 0%,
+        #23496e 52%,
+        #172f4a 100%
+      );
+  }
+  
+  /* Elementos decorativos del fondo */
+  .auth__aside::before,
+  .auth__aside::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  
+  .auth__aside::before {
+    width: 320px;
+    height: 320px;
+    top: -170px;
+    right: -130px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  
+  .auth__aside::after {
+    width: 260px;
+    height: 260px;
+    bottom: -150px;
+    left: -100px;
+    background: rgba(128, 157, 210, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  /* Logo principal */
+  .hair-shelter-brand {
+    position: relative;
+    z-index: 1;
+  }
+  
+  .hair-shelter-brand__logo {
+    display: block;
+    width: min(100%, 520px);
+    max-height: 155px;
+    object-fit: contain;
+    object-position: left center;
+  }
+  
+  .hair-shelter-brand__subtitle {
+    margin-top: 10px;
+    color: #dce6f7;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  
+  /* Compatibilidad con el diseño anterior */
+  .auth__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  
+  .auth__brand .brand-mark {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  }
+  
+  /* Mensaje principal */
+  .auth__pitch {
+    position: relative;
+    z-index: 1;
+    max-width: 590px;
+  }
+  
+  .auth__pitch h2 {
+    max-width: 17ch;
+    margin-bottom: 16px;
+    color: #ffffff;
+    font-size: clamp(30px, 3.2vw, 43px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  
+  .auth__pitch p {
+    max-width: 48ch;
+    color: #dbe5f5;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  
+  .auth__features {
+    list-style: none;
+    margin: 30px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .auth__features li {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #f2f1e8;
+    font-size: 14.5px;
+  }
+  
+  .auth__features i {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+  
+    color: #ffffff;
+    background: rgba(128, 157, 210, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 10px;
+  }
+  
+  /* Powered by ReservaFlow */
+  .auth__powered {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #cbd8eb;
+    font-size: 13px;
+  }
+  
+  .auth__powered strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #ffffff;
+    font-size: 15px;
+  }
+  
+  .auth__powered strong i {
+    color: #809dd2;
+  }
+  
+  .auth__legal {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #9fb1ce;
+    font-size: 12.5px;
+  }
+  
+  /* ============================================================
+     Panel derecho — Formulario
+     ============================================================ */
+  
+  .auth__main {
+    min-height: 100vh;
+    padding: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    background:
+      radial-gradient(
+        circle at 90% 10%,
+        rgba(128, 157, 210, 0.12),
+        transparent 30%
+      ),
+      #f2f1e8;
+  }
+  
+  .auth__form {
+    width: 100%;
+    max-width: 410px;
+    padding: 38px;
+  
+    background: rgba(255, 255, 255, 0.93);
+    border: 1px solid rgba(35, 73, 112, 0.1);
+    border-radius: 22px;
+    box-shadow:
+      0 24px 55px rgba(35, 73, 112, 0.1),
+      0 4px 14px rgba(35, 73, 112, 0.05);
+  
+    animation: fadeUp 0.4s var(--ease);
+  }
+  
+  .auth__form h1 {
+    margin-bottom: 8px;
+    color: #23496e;
+    font-size: 30px;
+    letter-spacing: -0.025em;
+  }
+  
+  .auth__form .sub {
+    margin-bottom: 28px;
+    color: #66758a;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  
+  .auth__form label {
+    color: #23496e;
+    font-weight: 600;
+  }
+  
+  .auth__switch {
+    margin-top: 22px;
+    text-align: center;
+    color: #66758a;
+    font-size: 14px;
+  }
+  
+  .auth__switch a {
+    color: #234970;
+    font-weight: 700;
+  }
+  
+  .auth__switch a:hover {
+    color: #809dd2;
+  }
+  
+  .auth__form-powered {
+    margin: 24px 0 0;
+    text-align: center;
+    color: #8793a3;
+    font-size: 12px;
+  }
+  
+  /* Marca visible en pantallas pequeñas */
+  .auth__mobile-brand {
+    display: none;
+    margin-bottom: 26px;
+    align-items: center;
+    gap: 13px;
+  }
+  
+  .auth__mobile-brand img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+  
+  .auth__mobile-brand div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  
+  .auth__mobile-brand strong {
+    color: #23496e;
+    font-size: 18px;
+  }
+  
+  .auth__mobile-brand span {
+    color: #7a8798;
+    font-size: 11.5px;
+  }
+  
+  /* ============================================================
+     Campos del formulario
+     ============================================================ */
+  
+  .input-group {
+    position: relative;
+  }
+  
+  .input-group > i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+  
+    color: #809dd2;
+    font-size: 14px;
+    pointer-events: none;
+  }
+  
+  .input-group .input {
+    padding-left: 42px;
+    border-color: #d6deea;
+    background: #ffffff;
+  }
+  
+  .input-group .input:focus {
+    border-color: #809dd2;
+    box-shadow: 0 0 0 4px rgba(128, 157, 210, 0.17);
+  }
+  
+  .input-group .toggle-pass {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    z-index: 2;
+    transform: translateY(-50%);
+  
+    width: 34px;
+    height: 34px;
+  
+    display: grid;
+    place-items: center;
+  
+    color: #7f8b9c;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  
+  .input-group .toggle-pass:hover {
+    color: #234970;
+    background: rgba(128, 157, 210, 0.12);
+  }
+  
+  /* Evita que el icono del botón adopte la posición del icono izquierdo */
+  .input-group .toggle-pass i {
+    position: static;
+    transform: none;
+    color: inherit;
+  }
+  
+  /* Botón principal del login */
+  .auth .btn--primary {
+    background: #234970;
+    border-color: #234970;
+    box-shadow: 0 10px 22px rgba(35, 73, 112, 0.2);
+  }
+  
+  .auth .btn--primary:hover {
+    background: #1b3b5c;
+    border-color: #1b3b5c;
+    transform: translateY(-1px);
+  }
+  
+  .auth .btn--primary:focus {
+    box-shadow:
+      0 0 0 4px rgba(128, 157, 210, 0.24),
+      0 10px 22px rgba(35, 73, 112, 0.2);
+  }
+  
+  /* ============================================================
+     Adaptación responsive
+     ============================================================ */
+  
+  @media (max-width: 1050px) {
+    .auth {
+      grid-template-columns: 0.95fr 1.05fr;
+    }
+  
+    .auth__aside {
+      padding: 44px 38px 30px;
+    }
+  
+    .hair-shelter-brand__logo {
+      max-height: 125px;
+    }
+  }
+  
+  @media (max-width: 880px) {
+    .auth {
+      grid-template-columns: 1fr;
+    }
+  
+    .auth__aside {
+      display: none;
+    }
+  
+    .auth__main {
+      min-height: 100vh;
+      padding: 28px 20px;
+    }
+  
+    .auth__form {
+      max-width: 460px;
+      padding: 32px 28px;
+    }
+  
+    .auth__mobile-brand {
+      display: flex;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .auth__main {
+      padding: 18px 14px;
+    }
+  
+    .auth__form {
+      padding: 28px 22px;
+      border-radius: 18px;
+    }
+  
+    .auth__form h1 {
+      font-size: 27px;
+    }
+  }
