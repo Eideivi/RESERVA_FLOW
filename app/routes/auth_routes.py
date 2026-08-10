@@ -18,7 +18,7 @@ def register():
     full_name = data.get("full_name")
     email = data.get("email")
     password = data.get("password")
-    role = data.get("role", "client")
+    role = "client"
 
     if not full_name or not email or not password:
         return jsonify({
